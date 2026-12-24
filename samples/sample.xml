@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<etudiants>
+  <etudiant id="1">
+    <nom>Nemrouch</nom>
+    <prenom>Hatim</prenom>
+    <age>22</age>
+    <filiere>WISD</filiere>
+    <email>hatim.nemrouch@usmba.ac.ma</email>
+  </etudiant>
+  <etudiant id="2">
+    <nom>Mohamed</nom>
+    <prenom>Lhmer</prenom>
+    <age>23</age>
+    <filiere>MQL</filiere>
+  </etudiant>
+</etudiants>

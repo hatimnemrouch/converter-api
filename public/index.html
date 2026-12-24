@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormatForge — XML / JSON / YAML & XSD Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: rgba(17, 24, 39, 0.72);
+      --panel-border: rgba(148, 163, 184, 0.14);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --cyan: #22d3ee;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      background: rgba(9, 13, 22, 0.6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      backdrop-filter: blur(14px);
+    }
+
+    .format-selectors {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    .arrow-badge {
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .btn-xsd {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .btn-xsd:hover { background: rgba(34, 211, 238, 0.22); }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+    }
+    .btn-ghost:hover { background: rgba(148, 163, 184, 0.16); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      min-height: 430px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+
+    .mini-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .mini-btn:hover { color: var(--text); border-color: var(--panel-border); }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      color: #f1f5f9;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .validation-banner {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .validation-banner.valid {
+      display: flex;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .validation-banner.invalid {
+      display: flex;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--panel-border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>CONVERTIR API</h1>
+        <p>XML ⇄ JSON ⇄ YAML Converter &amp; XSD Validator</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span>REST API Ready</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="format-selectors">
+        <select id="fromFormat">
+          <option value="xml" selected>XML</option>
+          <option value="json">JSON</option>
+          <option value="yaml">YAML</option>
+        </select>
+        <span class="arrow-badge">➔</span>
+        <select id="toFormat">
+          <option value="json" selected>JSON</option>
+          <option value="yaml">YAML</option>
+          <option value="xml">XML</option>
+        </select>
+        <button class="btn-ghost" onclick="swapFormats()" title="Swap formats">⇄ Swap</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-xsd" onclick="validateXsd()">🛡 Validate XML (XSD)</button>
+        <button class="btn-primary" onclick="convert()">⚡ Convert Now</button>
+      </div>
+    </div>
+
+    <div id="validationBanner" class="validation-banner"></div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Input</span>
+            <span id="inputTag" class="tag">XML</span>
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="loadSample()">Load Sample</button>
+            <button class="mini-btn" onclick="clearInput()">Clear</button>
+          </div>
+        </div>
+        <textarea id="inputEditor" spellcheck="false" placeholder="Paste your XML, JSON, or YAML here..."></textarea>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Output</span>
+            <span id="outputTag" class="tag">JSON</span>
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="copyOutput()">Copy</button>
+            <button class="mini-btn" onclick="downloadOutput()">Download</button>
+          </div>
+        </div>
+        <textarea id="outputEditor" readonly spellcheck="false" placeholder="Converted result will appear here..."></textarea>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const fromSelect = document.getElementById('fromFormat');
+    const toSelect = document.getElementById('toFormat');
+    const inputTag = document.getElementById('inputTag');
+    const outputTag = document.getElementById('outputTag');
+    const inputEditor = document.getElementById('inputEditor');
+    const outputEditor = document.getElementById('outputEditor');
+    const banner = document.getElementById('validationBanner');
+
+    const samples = {
+      xml: `<?xml version="1.0" encoding="UTF-8"?>
+<etudiants>
+  <etudiant id="1">
+    <nom>Nemrouch</nom>
+    <prenom>Hatim</prenom>
+    <age>22</age>
+    <filiere>WISD</filiere>
+    <email>hatim.nemrouch@usmba.ac.ma</email>
+  </etudiant>
+  <etudiant id="2">
+    <nom>Mohamed</nom>
+    <prenom>Lhmer</prenom>
+    <age>23</age>
+    <filiere>MQL</filiere>
+  </etudiant>
+</etudiants>`,
+      json: `{
+  "?xml": {
+    "@_version": "1.0",
+    "@_encoding": "UTF-8"
+  },
+  "etudiants": {
+    "etudiant": [
+      {
+        "nom": "Nemrouch",
+        "prenom": "Hatim",
+        "age": 22,
+        "filiere": "WISD",
+        "email": "hatim.nemrouch@usmba.ac.ma",
+        "@_id": "1"
+      },
+      {
+        "nom": "Mohamed",
+        "prenom": "Lhmer",
+        "age": 23,
+        "filiere": "MQL",
+        "@_id": "2"
+      }
+    ]
+  }
+}`,
+      yaml: `'?xml':
+  '@_version': '1.0'
+  '@_encoding': UTF-8
+etudiants:
+  etudiant:
+    - nom: Nemrouch
+      prenom: Hatim
+      age: 22
+      filiere: WISD
+      email: hatim.nemrouch@usmba.ac.ma
+      '@_id': '1'
+    - nom: Mohamed
+      prenom: Lhmer
+      age: 23
+      filiere: MQL
+      '@_id': '2'
+`
+    };
+
+    const contentTypes = {
+      xml: 'application/xml',
+      json: 'application/json',
+      yaml: 'text/yaml'
+    };
+
+    function updateTags() {
+      inputTag.textContent = fromSelect.value.toUpperCase();
+      outputTag.textContent = toSelect.value.toUpperCase();
+    }
+
+    fromSelect.addEventListener('change', () => { updateTags(); hideBanner(); });
+    toSelect.addEventListener('change', () => { updateTags(); });
+
+    function swapFormats() {
+      const temp = fromSelect.value;
+      fromSelect.value = toSelect.value;
+      toSelect.value = temp;
+      updateTags();
+      if (outputEditor.value.trim()) {
+        inputEditor.value = outputEditor.value;
+        outputEditor.value = '';
+      }
+      hideBanner();
+    }
+
+    function loadSample() {
+      inputEditor.value = samples[fromSelect.value];
+      hideBanner();
+      showToast(`Loaded sample ${fromSelect.value.toUpperCase()}`);
+    }
+
+    function clearInput() {
+      inputEditor.value = '';
+      outputEditor.value = '';
+      hideBanner();
+    }
+
+    function hideBanner() {
+      banner.className = 'validation-banner';
+      banner.textContent = '';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    async function convert() {
+      const from = fromSelect.value;
+      const to = toSelect.value;
+      const data = inputEditor.value.trim();
+
+      if (!data) return showToast('Please enter input data first');
+      if (from === to) {
+        outputEditor.value = data;
+        return showToast('Input and output formats are identical');
+      }
+
+      const endpoint = `/api/convert/${from}-to-${to}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': contentTypes[from] },
+          body: data
+        });
+
+        const text = await res.text();
+        if (!res.ok) {
+          let errMsg = text;
+          try { errMsg = JSON.parse(text).error || text; } catch {}
+          outputEditor.value = `Error: ${errMsg}`;
+          return showToast('Conversion failed');
+        }
+
+        if (to === 'json') {
+          outputEditor.value = JSON.stringify(JSON.parse(text), null, 2);
+        } else {
+          outputEditor.value = text;
+        }
+        showToast(`Converted ${from.toUpperCase()} → ${to.toUpperCase()}`);
+      } catch (err) {
+        outputEditor.value = `Network Error: ${err.message}`;
+      }
+    }
+
+    async function validateXsd() {
+      const data = inputEditor.value.trim();
+      if (!data) return showToast('Paste XML to validate');
+
+      try {
+        const res = await fetch('/api/convert/validate/xml', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/xml' },
+          body: data
+        });
+        const result = await res.json();
+        if (result.valid) {
+          banner.className = 'validation-banner valid';
+          banner.textContent = '✓ XML is valid against sample.xsd schema!';
+        } else {
+          banner.className = 'validation-banner invalid';
+          const errs = Array.isArray(result.errors) ? result.errors.join(' | ') : result.errors;
+          banner.textContent = `✕ Validation failed: ${errs || 'Invalid XML structure'}`;
+        }
+      } catch (err) {
+        banner.className = 'validation-banner invalid';
+        banner.textContent = `✕ Error contacting validator: ${err.message}`;
+      }
+    }
+
+    function copyOutput() {
+      if (!outputEditor.value) return;
+      navigator.clipboard.writeText(outputEditor.value);
+      showToast('Copied to clipboard!');
+    }
+
+    function downloadOutput() {
+      if (!outputEditor.value) return;
+      const ext = toSelect.value;
+      const blob = new Blob([outputEditor.value], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `converted.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Load default XML sample on open
+    loadSample();
+  </script>
+</body>
+</html>
