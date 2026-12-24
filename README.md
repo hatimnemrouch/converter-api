@@ -156,4 +156,40 @@ sequenceDiagram
     Ctrl-->>UI: HTTP 200 JSON Response
     UI-->>User: Display Green/Red Status Banner
 ```
+### 4. Deployment Diagram (`Diagramme de déploiement`)
+```mermaid
+flowchart TB
+    subgraph ClientNode["<<device>> Client Machine"]
+        Browser["<<executionEnvironment>> Web Browser\n(Chrome / Edge / Firefox)"]
+        UI["<<artifact>> index.html\n(Dark Mode UI - HTML/CSS/JS)"]
+        Browser --- UI
+    end
+
+    subgraph ServerNode["<<device>> Application Server (localhost:3000)"]
+        NodeRuntime["<<executionEnvironment>> Node.js Runtime\n(Express.js v4.x)"]
+        
+        subgraph AppArtifact["<<artifact>> converter-api"]
+            ServerJS["server.js\n(HTTP Entry Point)"]
+            Routes["routes/converterRoutes.js"]
+            Controller["controllers/converterController.js"]
+            Service["services/converterService.js"]
+        end
+
+        subgraph Deps["<<artifact>> npm Dependencies"]
+            FXP["fast-xml-parser v4"]
+            YAML["js-yaml v4"]
+        end
+
+        subgraph FileSystem["<<artifact>> Local File System"]
+            XSD["schemas/sample.xsd"]
+            Samples["samples/*\n(xml / json / yaml)"]
+        end
+
+        NodeRuntime --- AppArtifact
+        Service --> Deps
+        Service -->|fs.readFileSync| XSD
+    end
+
+    Browser <-->|"HTTP / REST API (JSON / XML / YAML)\nPOST /api/convert/*"| NodeRuntime
+```
 
