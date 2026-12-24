@@ -62,8 +62,11 @@ converter-api/
 ├── server.js                    # Express server entry point
 ├── package.json
 └── .gitignore
-## 🏗️ Project Architecture
-1. Use Case Diagram
+```
+## 📊 UML Diagrams
+
+### 1. Use Case Diagram
+```mermaid
 flowchart LR
     User((User))
     subgraph ConverterAPI["Converter API System"]
@@ -85,8 +88,10 @@ flowchart LR
     User --> UC6
     User --> UC7
     User --> UC8
+```
 
-2. Class Diagram
+### 2. Class Diagram
+```mermaid
 classDiagram
     class Server {
         +port: number
@@ -129,8 +134,10 @@ classDiagram
     Server --> ConverterRoutes : mounts /api/convert
     ConverterRoutes --> ConverterController : delegates
     ConverterController --> ConverterService : uses
+```
 
-3. Sequence Diagram
+### 3. Sequence Diagram
+```mermaid
 sequenceDiagram
     actor User
     participant UI as Web UI (index.html)
@@ -148,4 +155,5 @@ sequenceDiagram
     Svc-->>Ctrl: { valid: true/false, errors: [] }
     Ctrl-->>UI: HTTP 200 JSON Response
     UI-->>User: Display Green/Red Status Banner
+```
 
