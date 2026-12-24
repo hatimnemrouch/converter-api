@@ -62,3 +62,90 @@ converter-api/
 ├── server.js                    # Express server entry point
 ├── package.json
 └── .gitignore
+## 🏗️ Project Architecture
+1. Use Case Diagram
+flowchart LR
+    User((User))
+    subgraph ConverterAPI["Converter API System"]
+        UC1([Convert XML to JSON])
+        UC2([Convert JSON to XML])
+        UC3([Convert XML to YAML])
+        UC4([Convert YAML to XML])
+        UC5([Convert YAML to JSON])
+        UC6([Convert JSON to YAML])
+        UC7([Validate XML against XSD])
+        UC8([Copy / Download Result])
+    end
+
+    User --> UC1
+    User --> UC2
+    User --> UC3
+    User --> UC4
+    User --> UC5
+    User --> UC6
+    User --> UC7
+    User --> UC8
+
+2. Class Diagram
+classDiagram
+    class Server {
+        +port: number
+        +app: Express
+        +start()
+    }
+
+    class ConverterRoutes {
+        +router: Router
+        +POST /xml-to-json
+        +POST /json-to-xml
+        +POST /xml-to-yaml
+        +POST /yaml-to-xml
+        +POST /yaml-to-json
+        +POST /json-to-yaml
+        +POST /validate/xml
+    }
+
+    class ConverterController {
+        +xmlToJson(req, res)
+        +jsonToXml(req, res)
+        +xmlToYaml(req, res)
+        +yamlToXml(req, res)
+        +yamlToJson(req, res)
+        +jsonToYaml(req, res)
+        +validateXml(req, res)
+    }
+
+    class ConverterService {
+        -parser: XMLParser
+        -builder: XMLBuilder
+        -xsdSchema: string
+        +xmlToJson(xmlData)
+        +jsonToXml(jsonData)
+        +jsonToYaml(jsonData)
+        +yamlToJson(yamlData)
+        +validateXml(xmlData)
+    }
+
+    Server --> ConverterRoutes : mounts /api/convert
+    ConverterRoutes --> ConverterController : delegates
+    ConverterController --> ConverterService : uses
+
+3. Sequence Diagram
+sequenceDiagram
+    actor User
+    participant UI as Web UI (index.html)
+    participant Router as converterRoutes.js
+    participant Ctrl as converterController.js
+    participant Svc as converterService.js
+    participant XSD as schemas/sample.xsd
+
+    User->>UI: Paste XML & Click "Validate XML (XSD)"
+    UI->>Router: POST /api/convert/validate/xml
+    Router->>Ctrl: validateXml(req, res)
+    Ctrl->>Svc: validateXml(xmlData)
+    Svc->>XSD: Read & parse schema structure
+    XSD-->>Svc: Schema rules
+    Svc-->>Ctrl: { valid: true/false, errors: [] }
+    Ctrl-->>UI: HTTP 200 JSON Response
+    UI-->>User: Display Green/Red Status Banner
+
